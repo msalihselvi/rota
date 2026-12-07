@@ -11,7 +11,7 @@ Kullanıcı Konya'da her gün Büsan / Kenitra Cd. tarafından Meram'a (Pervane 
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html` | Uygulamanın tamamı (HTML + CSS + JS) |
-| `sw.js` | Çevrimdışı önbellek. **Her değişiklikte `CACHE` adını artır** (şu an `rota-v6`) |
+| `sw.js` | Çevrimdışı önbellek. **Her değişiklikte `CACHE` adını artır** (şu an `rota-v7`) |
 | `manifest.webmanifest`, `icon-*.png` | Ana ekran simgesi |
 | `veri/rotalar.json` | Arşivlenen sabit rotalar (koordinatlar) |
 | `veri/topla.mjs` | Toplayıcı: rotaların canlı süresini ölçer, `veri/olcumler/YYYY-MM.csv` dosyasına ekler, `veri/ozet.json` dosyasını üretir |

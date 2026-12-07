@@ -163,13 +163,13 @@ const $=id=>document.getElementById(id);
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
 
 let st=LS.get('rota_ayar',{
-  from:{name:'Büsan Sanayi (KOSGEB Cd.)',lng:32.5373,lat:37.9195},
-  to:{name:'Meram (Belediye civarı)',lng:32.4723,lat:37.8566},
+  from:{name:'Kenitra Caddesi',lng:32.549425,lat:37.924861},
+  to:{name:'Pervane Sokak',lng:32.461204,lat:37.857601},
   arr:'19:00',pad:5
 });
 if(!st.mode)st.mode='gps';
 if(st.tol===undefined)st.tol=5;
-if(!st.recent)st.recent=[st.saved,st.to].filter(Boolean);
+if(!st.recent)st.recent=[st.saved,st.to,{name:'Büsan (KOSGEB Cd.)',lng:32.5373,lat:37.9195}].filter(Boolean);
 if(!st.saved)st.saved=st.from;
 let gpsAt=0;
 let trips=LS.get('rota_yolculuk',[]);
