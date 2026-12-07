@@ -11,7 +11,7 @@ Kullanıcı Konya'da her gün Büsan / Kenitra Cd. tarafından Meram'a (Pervane 
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html` | Uygulamanın tamamı (HTML + CSS + JS) |
-| `sw.js` | Çevrimdışı önbellek. **Her değişiklikte `CACHE` adını artır** (şu an `rota-v5`) |
+| `sw.js` | Çevrimdışı önbellek. **Her değişiklikte `CACHE` adını artır** (şu an `rota-v6`) |
 | `manifest.webmanifest`, `icon-*.png` | Ana ekran simgesi |
 | `veri/rotalar.json` | Arşivlenen sabit rotalar (koordinatlar) |
 | `veri/topla.mjs` | Toplayıcı: rotaların canlı süresini ölçer, `veri/olcumler/YYYY-MM.csv` dosyasına ekler, `veri/ozet.json` dosyasını üretir |
@@ -30,7 +30,7 @@ Kişisel düzeltme oranı (`personal`): aynı varış yerine yapılan yolculukla
 Mapbox token: hesabın varsayılan `pk.` token'ı, `index.html` ve `topla.yml` içinde. URL kısıtı yok. Kotası ücretsiz, ayda 100 bin istek; toplayıcı ayda ~11 bin harcıyor.
 
 ## Özellikler (çalışıyor, tarayıcıda test edildi)
-- Varış saati, gün (Bugün / Yarın / **Cuma**), güvenlik payı (0/5/10/15), geç kalma toleransı (Hiç/3/5/10).
+- Varış saati (sadece BUGÜN; Yarın/Cuma kullanıcı isteğiyle kaldırıldı), güvenlik payı (0/5/10/15), geç kalma toleransı (Hiç/3/5/10).
 - Hesap tekrarlı yapılır: çıkış saati yakınsayana kadar. Sonuç 5 dk'ya aşağı yuvarlanır ve "en geç" saati de gösterilir.
 - Çıkış saati geçtiyse "HEMEN" yazar ve canlı trafikle varış saatini verir. Bugün için "Şu an çıkarsan" kartı var.
 - **💡 Akıllı öneriler**: geç çık / erken çık, zirve saati, süre oynaksa 10 dk pay önerisi, canlı trafik ağırsa çıkışı öne al, arşiv bilgisi, kendi verin.
@@ -52,7 +52,7 @@ Mapbox token: hesabın varsayılan `pk.` token'ı, `index.html` ve `topla.yml` i
    Yerel repo hazır. Repo içi kimlik: "Ne Zaman Cikayim" <rota@users.noreply.github.com>.
 3. Actions sekmesinde "Trafik verisi topla" iş akışını **Run workflow** ile bir kez elle çalıştır ve commit attığını doğrula.
 4. Adresi kullanıcıya ver: https://msalihselvi.github.io/rota/ → iPhone Safari → Paylaş → Ana Ekrana Ekle. Konum izni iste; GPS yalnızca https üzerinde çalışır.
-5. **Cuma düğmesini kaldır**: kullanıcı geçici istemişti, kodda `GEÇİCİ` diye işaretli (`cumaBtn` ve `daySeg` içindeki `'cuma'`). Kullanıcı "kaldır" deyince kaldır.
+5. Cuma ve Yarın seçenekleri kaldırıldı (kullanıcı sadece bugün için kullanıyor).
 6. Bilinmeyen konu: konsolda ara sıra Mapbox'tan **422** hatası görüldü (eski sayfa yüklemesinden). Directions'ta geçmiş `depart_at` değerleri sorunsuz; arama ya da reverse geocode kaynaklı olabilir. Henüz incelenmedi.
 
 ## Kullanıcı tercihleri

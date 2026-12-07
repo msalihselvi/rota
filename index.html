@@ -101,15 +101,8 @@ details summary{cursor:pointer;font-weight:600}
 
   <div class="card">
     <div class="row">
-      <label>Kaçta varmak istiyorsun?
+      <label>Bugün kaçta varmak istiyorsun?
         <input type="time" id="arr" value="19:00">
-      </label>
-      <label>Gün
-        <div class="seg" id="daySeg">
-          <button data-d="0" class="on">Bugün</button>
-          <button data-d="1">Yarın</button>
-          <button data-d="cuma" id="cumaBtn">Cuma</button><!-- GEÇİCİ: deneme için, sonra kaldırılacak -->
-        </div>
       </label>
     </div>
     <div class="row" style="margin-top:10px">
@@ -487,7 +480,6 @@ function setMode(m){st.mode=m;save();
 
 /* ---------- Olaylar ---------- */
 function seg(id,attr,fn){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[attr])})}
-seg('daySeg','d',v=>{day=v==='cuma'?((5-new Date().getDay()+7)%7||7):+v;calc()}); // GEÇİCİ: 'cuma' sonra kaldırılacak
 seg('padSeg','p',v=>{st.pad=+v;save();calc()});
 seg('tolSeg','t',v=>{st.tol=+v;save();calc()});
 $('tolSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.t===st.tol));
