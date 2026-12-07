@@ -1,0 +1,6 @@
+[
+  {"id": "kenitra-pervane", "ad": "Kenitra Cd. → Pervane Sk.", "from": [32.549425, 37.924861], "to": [32.461204, 37.857601]},
+  {"id": "pervane-kenitra", "ad": "Pervane Sk. → Kenitra Cd.", "from": [32.461204, 37.857601], "to": [32.549425, 37.924861]},
+  {"id": "busan-pervane", "ad": "Büsan (KOSGEB Cd.) → Pervane Sk.", "from": [32.5373, 37.9195], "to": [32.461204, 37.857601]},
+  {"id": "pervane-busan", "ad": "Pervane Sk. → Büsan (KOSGEB Cd.)", "from": [32.461204, 37.857601], "to": [32.5373, 37.9195]}
+]

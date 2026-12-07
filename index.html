@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ne Zaman Çıkayım?</title>
+<meta name="theme-color" content="#0f5132">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Çıkış Saati">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f3f5f4;--card:#fff;--ink:#17211c;--mut:#66736c;--line:#dfe5e1;--g:#0f7a4a;--gd:#0f5132;--warn:#b45309;--bad:#b91c1c;--soft:#e7f4ed}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:12px 14px}
+h1{font-size:20px;margin:6px 2px 12px;display:flex;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.route{display:flex;align-items:center;gap:8px}
+.route .pts{flex:1;min-width:0}
+.pt.ed{cursor:pointer;border-radius:10px;padding:6px 6px;margin:0 -6px}
+.pt.ed:hover,.pt.ed.on{background:var(--soft)}
+.pt.ed>div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pt small{display:block;font-size:11px;color:var(--mut);line-height:1.1}
+.pen{font-weight:400;font-size:13px;opacity:.6}
+.chip{display:inline-block;margin:3px 4px 0 0;padding:6px 10px;border-radius:99px;border:1px solid var(--line);font-size:14px;cursor:pointer;background:#fff}
+.pt{display:flex;gap:8px;align-items:center;padding:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.a{background:var(--g)}.dot.b{background:var(--bad)}
+.pt span{overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--soft);color:var(--gd);font-weight:600;cursor:pointer}
+button.pri{background:var(--g);color:#fff}
+button.sm{padding:6px 10px;font-size:14px}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.row>label{flex:1;min-width:120px}
+label{display:block;font-size:13px;color:var(--mut)}
+input,select{font:inherit;width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=time]{font-size:22px;font-weight:700;padding:6px 10px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-top:4px}
+.seg button{flex:1;background:transparent;padding:7px 4px;font-size:14px;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--gd);box-shadow:0 1px 2px #0002}
+.big{text-align:center;padding:18px 10px}
+.big .lbl{color:var(--mut);font-size:15px}
+.big .t{font-size:64px;font-weight:800;letter-spacing:-2px;color:var(--gd);line-height:1.05;margin:6px 0}
+.big .sub{font-size:15px}
+.big.late .t{color:var(--bad)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--gd);font-size:13px;font-weight:600;margin:3px 2px}
+.pill.w{background:#fef3c7;color:var(--warn)}
+.pill.r{background:#fee2e2;color:var(--bad)}
+.mut{color:var(--mut);font-size:14px}
+.bars{margin-top:6px}
+.bar{display:grid;grid-template-columns:44px 1fr 96px;gap:8px;align-items:center;font-size:14px;padding:3px 0;font-variant-numeric:tabular-nums}
+.bar .tr{background:var(--bg);border-radius:6px;height:16px;overflow:hidden}
+.bar .fl{height:100%;border-radius:6px;background:#9fd3b8}
+.bar.sel{font-weight:700}.bar.sel .fl{background:var(--g)}
+.bar.past{opacity:.45}
+.bar .ar{text-align:right;color:var(--mut);white-space:nowrap}
+.bar.late .ar{color:var(--bad)}
+h2{font-size:16px;margin:0 0 8px}
+.trip{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:7px 0;font-size:14px}
+.trip:first-child{border-top:0}
+.x{background:none;color:var(--mut);padding:0 4px}
+.hidden{display:none!important}
+.res{border:1px solid var(--line);border-radius:10px;margin-top:6px;max-height:240px;overflow:auto}
+.res div{padding:9px 10px;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.res div:first-child{border-top:0}
+.res small{color:var(--mut);display:block}
+.live{background:#fff7ed;border-color:#fed7aa}
+.alt{background:#eff6ff;border-color:#bfdbfe}
+.alt .t2{font-size:30px;font-weight:800;color:#1d4ed8}
+.tip{display:flex;gap:8px;padding:6px 0;border-top:1px solid #dbeafe;font-size:15px}.tip:first-of-type{border-top:0}
+.bar.alt2 .fl{background:#3b82f6}.bar.alt2{font-weight:700}
+.err{color:var(--bad);font-size:14px;margin-top:6px}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚗 Ne zaman çıkayım?</h1>
+
+  <div class="card">
+    <div class="route">
+      <div class="pts">
+        <div class="pt ed" id="fromRow"><i class="dot a"></i><div><small>Nereden</small><span id="fromName"></span></div><b class="pen">✏️</b></div>
+        <div class="pt ed" id="toRow"><i class="dot b"></i><div><small>Nereye</small><span id="toName"></span></div><b class="pen">✏️</b></div>
+      </div>
+      <button class="sm" id="swapBtn" title="Yönü çevir">⇅ Çevir</button>
+    </div>
+    <div id="editor" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b id="edTitle"></b><button class="sm x" id="edClose">Kapat ✕</button></div>
+      <button id="gpsBtn" style="width:100%;margin-top:8px">📍 Bulunduğum yer (her açılışta otomatik)</button>
+      <input id="q" placeholder="Adres veya yer yaz… ör. Kenitra Cd., Meram" autocomplete="off" style="margin-top:8px">
+      <div class="res hidden" id="res"></div>
+      <div id="recent" style="margin-top:8px"></div>
+    </div>
+    <div class="mut hidden" id="gpsMsg" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label>Kaçta varmak istiyorsun?
+        <input type="time" id="arr" value="19:00">
+      </label>
+      <label>Gün
+        <div class="seg" id="daySeg">
+          <button data-d="0" class="on">Bugün</button>
+          <button data-d="1">Yarın</button>
+          <button data-d="cuma" id="cumaBtn">Cuma</button><!-- GEÇİCİ: deneme için, sonra kaldırılacak -->
+        </div>
+      </label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label>Güvenlik payı
+        <div class="seg" id="padSeg">
+          <button data-p="0">0</button>
+          <button data-p="5" class="on">5 dk</button>
+          <button data-p="10">10 dk</button>
+          <button data-p="15">15 dk</button>
+        </div>
+      </label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label>Yolda az kalmak için kaç dk geç kalmaya razısın?
+        <div class="seg" id="tolSeg">
+          <button data-t="0">Hiç</button>
+          <button data-t="3">3 dk</button>
+          <button data-t="5">5 dk</button>
+          <button data-t="10">10 dk</button>
+        </div>
+      </label>
+    </div>
+    <button class="pri" id="calcBtn" style="width:100%;margin-top:12px">Hesapla</button>
+    <div class="err hidden" id="err"></div>
+  </div>
+
+  <div class="card big hidden" id="result"></div>
+
+  <div class="card alt hidden" id="altCard"></div>
+
+  <div class="card live hidden" id="nowCard"></div>
+
+  <div class="card hidden" id="chartCard">
+    <h2>Hangi saatte çıkarsan ne kadar sürer?</h2>
+    <div class="mut">Mapbox’ın son ~3 aylık geçmiş trafik verisine göre (haftanın bu günü, bu saatler). Sağda varış saati.</div>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <div class="card">
+    <h2>Yolculuklarım</h2>
+    <div class="mut" id="tripInfo">Yola çıkarken “Yola çıktım”, varınca “Vardım” de. Birkaç yolculuktan sonra uygulama senin sürüşüne göre ayar yapar.</div>
+    <div class="row" style="margin-top:10px">
+      <button class="pri" id="startBtn" style="flex:1">▶ Yola çıktım</button>
+      <button id="endBtn" style="flex:1" disabled>■ Vardım</button>
+    </div>
+    <div id="activeTrip" class="mut hidden" style="margin-top:8px"></div>
+    <div id="trips" style="margin-top:8px"></div>
+  </div>
+
+
+  <div class="mut" style="text-align:center;margin-top:4px">Trafik verisi: Mapbox (geçmiş + canlı trafik)</div>
+</div>
+
+<script>
+const TOKEN='pk.eyJ1IjoibXVoYW1tZWRzYWxpaHNlbHZpIiwiYSI6ImNtd3VpN2gyNzAwa3UzNXNhb3gwbXZwMzAifQ.aJz5EjQIMwOwHYdj6qhsWw';
+const KONYA={lng:32.49,lat:37.87};
+const $=id=>document.getElementById(id);
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+
+let st=LS.get('rota_ayar',{
+  from:{name:'Büsan Sanayi (KOSGEB Cd.)',lng:32.5373,lat:37.9195},
+  to:{name:'Meram (Belediye civarı)',lng:32.4723,lat:37.8566},
+  arr:'19:00',pad:5
+});
+if(!st.mode)st.mode='gps';
+if(st.tol===undefined)st.tol=5;
+if(!st.recent)st.recent=[st.saved,st.to].filter(Boolean);
+if(!st.saved)st.saved=st.from;
+let gpsAt=0;
+let trips=LS.get('rota_yolculuk',[]);
+let active=LS.get('rota_aktif',null);
+let day=0;
+const save=()=>LS.set('rota_ayar',st);
+
+const pad2=n=>String(n).padStart(2,'0');
+const hm=d=>pad2(d.getHours())+'.'+pad2(d.getMinutes());
+const localIso=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes());
+const mins=s=>Math.round(s/60);
+// Türkçe bulunma eki: 17.15'te, 17.00'de, 18.30'da
+function ek(d){const m=d.getMinutes(),n=m?m:d.getHours();
+  const w={1:'de',2:'de',3:'te',4:'te',5:'te',6:'da',7:'de',8:'de',9:'da',0:{10:'da',20:'de',30:'da',40:'ta',50:'de',0:'da'}};
+  return n%10?w[n%10]:w[0][n%60]||'da'}
+const hmE=d=>hm(d)+"'"+ek(d);
+const dirKey=()=>`${st.from.lng.toFixed(3)},${st.from.lat.toFixed(3)}>${st.to.lng.toFixed(3)},${st.to.lat.toFixed(3)}`;
+const toKey=()=>'>'+st.to.lng.toFixed(3)+','+st.to.lat.toFixed(3);
+
+/* ---------- Mapbox süre (önbellekli) ---------- */
+let cache=LS.get('rota_cache',{});
+(function prune(){const now=Date.now();for(const k in cache)if(now-cache[k].at>12*3600e3)delete cache[k];})();
+async function duration(dep){ // dep: Date veya null (şimdi, canlı trafik)
+  const coords=`${st.from.lng},${st.from.lat};${st.to.lng},${st.to.lat}`;
+  let slot=null,key=null;
+  if(dep){slot=new Date(Math.round(dep.getTime()/300e3)*300e3);key=dirKey()+'@'+localIso(slot);
+    if(cache[key])return cache[key].v;}
+  const url=`https://api.mapbox.com/directions/v5/mapbox/driving-traffic/${coords}?overview=false&alternatives=true`+(slot?`&depart_at=${localIso(slot)}`:'')+`&access_token=${TOKEN}`;
+  const r=await fetch(url);const j=await r.json();
+  if(j.code!=='Ok'||!j.routes||!j.routes.length)throw new Error(j.message||'Rota bulunamadı');
+  const best=j.routes.reduce((a,b)=>a.duration<=b.duration?a:b);
+  const v={sec:best.duration,typ:best.duration_typical||best.duration,km:best.distance/1000};
+  if(key){cache[key]={v,at:Date.now()};LS.set('rota_cache',cache);}
+  return v;
+}
+
+/* ---------- Anlık konum ---------- */
+function getPos(){return new Promise((ok,no)=>{
+  if(!navigator.geolocation)return no(new Error('Konum desteklenmiyor'));
+  navigator.geolocation.getCurrentPosition(ok,e=>no(new Error(e.code===1?'Konum izni verilmedi (Ayarlar → Safari → Konum)':'Konum alınamadı')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+})}
+async function placeName(lng,lat){
+  try{const j=await(await fetch(`https://api.mapbox.com/search/geocode/v6/reverse?longitude=${lng}&latitude=${lat}&language=tr&limit=1&access_token=${TOKEN}`)).json();
+    const pr=j.features[0].properties;const c=pr.context||{};
+    return [c.neighborhood&&c.neighborhood.name,c.street&&c.street.name,c.place&&c.place.name].filter(Boolean).slice(0,2).join(', ')||pr.name}catch(e){return 'Bulunduğun yer'}
+}
+async function ensureFrom(force){
+  if(st.mode!=='gps')return;
+  if(!force&&Date.now()-gpsAt<90e3)return;
+  const M=$('gpsMsg');M.classList.remove('hidden');M.textContent='Konumun alınıyor…';
+  try{
+    const p=await getPos();const lng=+p.coords.longitude.toFixed(5),lat=+p.coords.latitude.toFixed(5);
+    st.from={name:'📍 '+await placeName(lng,lat),lng,lat};gpsAt=Date.now();save();renderRoute();
+    M.textContent='Konum: '+hm(new Date())+' itibarıyla';
+  }catch(e){
+    M.textContent=e.message+' — kayıtlı yer kullanılıyor.';
+    st.from=st.saved;renderRoute();
+  }
+}
+
+/* ---------- Kişisel düzeltme (senin yolculukların) ---------- */
+function personal(dep){
+  const k=dirKey(), h=dep.getHours()+dep.getMinutes()/60;
+  // aynı varış yerine giden yolculuklar (çıkış yeri değişse de oran geçerli)
+  const same=trips.filter(t=>t.dir.endsWith(toKey())&&t.pred>0);
+  let near=same.filter(t=>{const d=new Date(t.start);return Math.abs(d.getHours()+d.getMinutes()/60-h)<=2});
+  if(near.length<2)near=same;
+  near=near.slice(-15);
+  if(near.length<2)return{f:1,n:near.length};
+  const r=near.map(t=>(t.end-t.start)/1000/t.pred).sort((a,b)=>a-b);
+  const med=r[Math.floor(r.length/2)];
+  return{f:Math.min(1.6,Math.max(0.7,med)),n:near.length};
+}
+
+/* Aynı yerden, aynı saat civarında (±10 dk) yaptığın gerçek yolculuklar varsa onların süresi */
+function ownDur(d){
+  const k=dirKey(), wk=x=>x.getDay()%6===0, h=d.getHours()*60+d.getMinutes();
+  const m=trips.filter(t=>{if(t.dir!==k)return false;const s=new Date(t.start);
+    return wk(s)===wk(d)&&Math.abs(s.getHours()*60+s.getMinutes()-h)<=10}).slice(-20)
+    .map(t=>(t.end-t.start)/1000).sort((a,b)=>a-b);
+  return m.length>=2?m[Math.floor(m.length/2)]:null;
+}
+/* Kendi 1 yıllık arşivimiz (GitHub her 15 dk'da ölçüp veri/ozet.json'a yazar) */
+let ozet=null;
+fetch('veri/ozet.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ozet=j;if(j)calc()}).catch(()=>{});
+const yakin=(a,lng,lat)=>Math.abs(a[0]-lng)<0.005&&Math.abs(a[1]-lat)<0.004; // ~400 m
+function arsivRota(){if(!ozet)return null;
+  return Object.values(ozet.rotalar).find(r=>yakin(r.from,st.from.lng,st.from.lat)&&yakin(r.to,st.to.lng,st.to.lat))||null}
+function arsivDur(d){const r=arsivRota();if(!r)return null;
+  const x=r.d[d.getDay()+'-'+(d.getHours()*4+Math.floor(d.getMinutes()/15))];
+  return x&&x[1]>=3?{sec:x[0],n:x[1],p90:x[2]}:null}
+const tripSec=(d,v,f)=>ownDur(d)??(arsivDur(d)?arsivDur(d).sec*f:null)??v.sec*f;
+
+/* ---------- Hesap ---------- */
+function arrivalDate(){
+  const [h,m]=$('arr').value.split(':').map(Number);
+  const d=new Date();d.setDate(d.getDate()+day);d.setHours(h,m,0,0);return d;
+}
+async function solve(arr){
+  const target=arr.getTime()-st.pad*60e3;
+  let dep=new Date(target-25*60e3), v, f=1, p;
+  for(let i=0;i<5;i++){
+    v=await duration(dep);p=personal(dep);f=p.f;
+    const nd=new Date(target-tripSec(dep,v,f)*1000);
+    if(Math.abs(nd-dep)<60e3){dep=nd;break}
+    dep=nd;
+  }
+  return{dep,v,p,sec:tripSec(dep,v,f)};
+}
+
+let busy=false;
+async function calc(){
+  if(busy)return;busy=true;$('calcBtn').disabled=true;$('calcBtn').textContent='Hesaplanıyor…';$('err').classList.add('hidden');
+  st.arr=$('arr').value;save();
+  try{
+    await ensureFrom();
+    const arr=arrivalDate(), now=new Date();
+    const {dep,v,p,sec}=await solve(arr);
+    const latest=new Date(Math.floor(dep.getTime()/60e3)*60e3);
+    const go=new Date(Math.floor(dep.getTime()/300e3)*300e3); // 5 dk'ya aşağı yuvarla
+    const R=$('result');R.classList.remove('hidden','late');
+    const gun=day===0?'Bugün':day===1?'Yarın':['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'][arr.getDay()]+` (${arr.getDate()}.${pad2(arr.getMonth()+1)})`;
+    const extra=Math.round((v.sec-v.typ)/60);
+    let html='';
+    if(latest<now){
+      R.classList.add('late');
+      const live=await duration(null);
+      const eta=new Date(now.getTime()+live.sec*p.f*1000);
+      html=`<div class="lbl">${hm(arr)} için çıkış saati geçti</div><div class="t">HEMEN</div>
+        <div class="sub">Şimdi çıkarsan <b>${hm(eta)}</b> civarı varırsın (${mins(live.sec*p.f)} dk)</div>`;
+    }else{
+      const left=Math.round((go-now)/60e3);
+      html=`<div class="lbl">${gun} <b>${hmE(arr)}</b> varmak için</div>
+        <div class="t">${hm(go)}</div><div class="sub">'${ek(go)} çık <span class="mut">(en geç ${hm(latest)})</span></div>
+        <div style="margin-top:10px">
+          <span class="pill">Yol ~${mins(sec)} dk</span>
+          <span class="pill">${v.km.toFixed(1)} km</span>
+          ${st.pad?`<span class="pill">+${st.pad} dk pay</span>`:''}
+          ${extra>=3?`<span class="pill w">Trafik +${extra} dk</span>`:''}
+          ${p.n>=2&&Math.abs(p.f-1)>=0.03?`<span class="pill ${p.f>1?'w':''}">Senin sürüşün: ${p.f>1?'+':''}${Math.round((p.f-1)*100)}%</span>`:''}
+        </div>
+        ${day===0?`<div class="mut" style="margin-top:8px">${left>=60?`${Math.floor(left/60)} sa ${left%60} dk`:left+' dk'} sonra</div>`:''}
+        <button class="sm" style="margin-top:10px" onclick="ics('${go.toISOString()}','${hm(arr)}')">⏰ Takvime hatırlatma ekle</button>`;
+    }
+    R.innerHTML=html;
+    if(day===0)nowCard().catch(()=>{});else $('nowCard').classList.add('hidden');
+    $('altCard').classList.add('hidden');
+    chart(arr,go,p.f,sec).catch(()=>{});
+  }catch(e){$('err').textContent='Hesaplanamadı: '+(navigator.onLine?e.message:'internet yok');$('err').classList.remove('hidden')}
+  busy=false;$('calcBtn').disabled=false;$('calcBtn').textContent='Hesapla';
+}
+
+async function nowCard(){
+  const live=await duration(null), p=personal(new Date());
+  const eta=new Date(Date.now()+live.sec*p.f*1000);
+  const ex=Math.round((live.sec-live.typ)/60);
+  const C=$('nowCard');C.classList.remove('hidden');
+  C.innerHTML=`<b>Şu an çıkarsan:</b> ${mins(live.sec*p.f)} dk → <b>${hmE(eta)}</b> varırsın
+    ${ex>=3?`<span class="pill w">şu an trafik +${ex} dk</span>`:ex<=-2?`<span class="pill">yol açık</span>`:''}
+    <div class="mut">Canlı trafik</div>`;
+}
+
+async function chart(arr,go,f,recSec){
+  // 5 dk arayla, varıştan 2 saat önce → 20 dk sonrasına kadar
+  const pts=[], t0=Math.floor((arr.getTime()-120*60e3)/600e3)*600e3;
+  for(let t=t0;t<=arr.getTime()+20*60e3;t+=300e3)pts.push(new Date(t));
+  const vals=await Promise.all(pts.map(d=>duration(d).catch(()=>null)));
+  const ss=vals.map((v,i)=>v&&tripSec(pts[i],v,f)).filter(Boolean), max=Math.max(...ss), base=Math.min(...ss)*0.7;
+  let near=0;pts.forEach((d,i)=>{if(Math.abs(d-go)<Math.abs(pts[near]-go))near=i});
+  const now=Date.now(), lim=arr.getTime();
+  // ---- Akıllı öneriler ----
+  const S=pts.map((d,i)=>vals[i]?tripSec(d,vals[i],f):null);
+  const ok=(d)=>!(day===0&&d<now);
+  const tips=[];
+  // 1) Biraz geç çık, trafikte az kal
+  let alt=-1,best=0;
+  pts.forEach((d,i)=>{if(S[i]==null||d<=go||!ok(d))return;
+    const late=(d.getTime()+S[i]*1000-lim)/60e3, saved=(recSec-S[i])/60;
+    if(late<=st.tol+0.5&&saved>=4){const sc=saved-Math.max(0,late);if(sc>best){best=sc;alt=i}}});
+  if(alt>=0){const d=pts[alt],a=new Date(d.getTime()+S[alt]*1000),late=Math.round((a-lim)/60e3);
+    tips.push(['⏩',`<b>${hm(d)}</b>'${ek(d)} çıkarsan yol ${mins(S[alt])} dk (${Math.round((recSec-S[alt])/60)} dk kısa), <b>${hmE(a)}</b> varırsın`+(late>0?` — <span class="pill w">${late} dk geç</span>`:' — yine zamanında')]);}
+  // 2) Biraz erken çık, trafiğe girmeden git
+  let ear=-1;
+  pts.forEach((d,i)=>{if(S[i]==null||d>=go||!ok(d))return;
+    const early=(lim-(d.getTime()+S[i]*1000))/60e3;
+    if(recSec-S[i]>=240&&early<=30)ear=i;}); // en geç uygun olan
+  if(ear>=0){const d=pts[ear],a=new Date(d.getTime()+S[ear]*1000);
+    tips.push(['⏪',`<b>${hm(d)}</b>'${ek(d)} çıkarsan trafiğe girmeden ${mins(S[ear])} dk'da gidersin (${Math.round((recSec-S[ear])/60)} dk kısa), <b>${hmE(a)}</b> varırsın (${Math.round((lim-a)/60e3)} dk erken)`]);}
+  // 3) Zirve saat
+  const win=pts.map((d,i)=>i).filter(i=>S[i]!=null&&pts[i].getTime()+S[i]*1000<=lim&&pts[i]>=new Date(go-60*60e3));
+  if(win.length){const pk=win.reduce((x,y)=>S[y]>S[x]?y:x),mn=win.reduce((x,y)=>S[y]<S[x]?y:x);
+    if(S[pk]-S[mn]>=240)tips.push(['📈',`Trafik en yoğun <b>${hm(pts[pk])}</b> civarı (${mins(S[pk])} dk). Zamanında varan en hızlı çıkış ${hm(pts[mn])} (${mins(S[mn])} dk).`]);
+    // 4) Oynaklık → pay önerisi
+    const yak=win.filter(i=>Math.abs(pts[i]-go)<=20*60e3).map(i=>S[i]);
+    const oyn=yak.length?(Math.max(...yak)-Math.min(...yak))/60:0;
+    if(oyn>=4&&st.pad<10)tips.push(['⚠️',`Bu saatlerde süre oynak (${Math.round(Math.min(...yak)/60)}–${Math.round(Math.max(...yak)/60)} dk). <b>10 dk pay</b> seçmen daha güvenli.`]);
+  }
+  // 5) Canlı trafik (bugün ve çıkışa 90 dk'dan az varsa)
+  if(day===0&&go-now<90*60e3&&go>now){try{const lv=await duration(null),fark=Math.round((lv.sec-lv.typ)/60);
+    if(fark>=3)tips.unshift(['🚨',`Şu an trafik normalden <b>${fark} dk ağır</b>. Çıkışı öne al: <b>${hm(new Date(go-fark*60e3))}</b> civarı çık.`]);
+    else if(fark<=-3)tips.push(['✅',`Şu an yol normalden ${-fark} dk açık.`]);}catch(e){}}
+  // 6) Kendi verin
+  const ar=arsivDur(go), rt=arsivRota();
+  if(ar)tips.push(['📚',`Kendi arşivinden: bu gün ve saatte ${ar.n} ölçüm, ortanca ${mins(ar.sec)} dk, kötü günlerde ${mins(ar.p90)} dk.`]);
+  else if(rt)tips.push(['📚',`Bu rota için 1 yıllık arşiv dolmaya başladı (${ozet.guncel.slice(0,10)} itibarıyla). Yeterli ölçüm olunca Mapbox yerine o kullanılacak.`]);
+  const own=ownDur(go);
+  if(own)tips.push(['👤',`Bu saat için kendi yolculuklarına göre hesaplandı (${mins(own)} dk).`]);
+  else if(!trips.length)tips.push(['👤','Henüz kendi kaydın yok. “Yola çıktım / Vardım” kullandıkça öneriler sana göre keskinleşir.']);
+  const A=$('altCard');
+  A.innerHTML='<h2>💡 Akıllı öneriler</h2>'+(tips.length?tips.map(t=>`<div class="tip"><span>${t[0]}</span><div>${t[1]}</div></div>`).join(''):'<div class="mut">Bu saat için önerilen çıkış en iyisi; daha erken ya da geç çıkmak fark etmiyor.</div>');
+  A.classList.remove('hidden');
+  $('bars').innerHTML=pts.map((d,i)=>{const v=vals[i];if(!v)return'';
+    if(d.getMinutes()%10&&i!==near&&i!==alt)return'';
+    const s=tripSec(d,v,f), a=new Date(d.getTime()+s*1000);
+    const cls=['bar',i===near?'sel':'',i===alt?'alt2':'',(day===0&&d<now)?'past':'',a>lim?'late':''].join(' ');
+    return`<div class="${cls}"><span>${hm(d)}</span><div class="tr"><div class="fl" style="width:${Math.max(6,(s-base)/(max-base)*100)}%"></div></div><span class="ar">${mins(s)} dk · ${hm(a)}</span></div>`}).join('');
+  $('chartCard').classList.remove('hidden');
+}
+
+/* ---------- Takvim hatırlatması (.ics) ---------- */
+function ics(iso,arrTxt){
+  const d=new Date(iso);
+  const f=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//rota//TR','BEGIN:VEVENT',
+    'UID:'+Date.now()+'@rota','DTSTAMP:'+f(new Date()),'DTSTART:'+f(d),'DTEND:'+f(new Date(d.getTime()+600e3)),
+    `SUMMARY:Yola çık → ${st.to.name} (${arrTxt} varış)`,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Yola çıkma vakti','TRIGGER:-PT0M','END:VALARM',
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:10 dk sonra çık','TRIGGER:-PT10M','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));
+  a.download='yola-cik.ics';document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ---------- Yolculuk kaydı ---------- */
+async function startTrip(){
+  const now=new Date();let pred=0;
+  try{pred=(await duration(null)).sec}catch(e){}
+  active={start:now.getTime(),pred,dir:dirKey(),from:st.from.name,to:st.to.name};
+  LS.set('rota_aktif',active);renderTrips();
+}
+function endTrip(){
+  if(!active)return;
+  const end=Date.now();
+  if(end-active.start<3*60e3){if(!confirm('3 dakikadan kısa, yine de kaydedilsin mi?'))return}
+  if(end-active.start>3*3600e3){alert('3 saatten uzun sürmüş, kayıt iptal edildi.');active=null;LS.set('rota_aktif',null);renderTrips();return}
+  trips.push({...active,end});trips=trips.filter(t=>end-t.start<366*864e5);LS.set('rota_yolculuk',trips); // 1 yıllık kayıt
+  active=null;LS.set('rota_aktif',null);renderTrips();
+}
+function delTrip(i){if(confirm('Bu yolculuk silinsin mi?')){trips.splice(i,1);LS.set('rota_yolculuk',trips);renderTrips()}}
+function renderTrips(){
+  $('startBtn').disabled=!!active;$('endBtn').disabled=!active;
+  const A=$('activeTrip');
+  if(active){A.classList.remove('hidden');A.innerHTML=`Yoldasın: ${hmE(new Date(active.start))} çıktın${active.pred?` · tahmin ${mins(active.pred)} dk`:''}`}
+  else A.classList.add('hidden');
+  const g=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+  $('trips').innerHTML=trips.map((t,i)=>{const s=new Date(t.start),dk=mins((t.end-t.start)/1000),df=t.pred?dk-mins(t.pred):null;
+    return`<div class="trip"><span>${g[s.getDay()]} ${pad2(s.getDate())}.${pad2(s.getMonth()+1)} ${hm(s)}<br><small class="mut">${t.from} → ${t.to}</small></span>
+    <span style="text-align:right"><b>${dk} dk</b>${df!==null?`<br><small class="mut">tahmin ${df>=0?'+':''}${df}</small>`:''}</span>
+    <button class="x" onclick="delTrip(${i})">✕</button></div>`}).reverse().slice(0,10).join('');
+  const p=personal(arrivalDate());
+  if(p.n>=2)$('tripInfo').textContent=`${p.n} yolculuğuna göre bu yolu tahminden ${p.f>=1?'%'+Math.round((p.f-1)*100)+' daha uzun':'%'+Math.round((1-p.f)*100)+' daha kısa'} sürede gidiyorsun; hesapta kullanılıyor.`;
+}
+
+/* ---------- Yer seçimi (üstteki karttan) ---------- */
+let which=null;
+function renderRoute(){$('fromName').textContent=st.mode==='gps'&&!st.from.name.startsWith('📍')?'📍 Bulunduğum yer':st.from.name;$('toName').textContent=st.to.name}
+function openEd(w){
+  if(which===w){closeEd();return}
+  which=w;$('editor').classList.remove('hidden');
+  $('fromRow').classList.toggle('on',w==='from');$('toRow').classList.toggle('on',w==='to');
+  $('edTitle').textContent=w==='from'?'Nereden çıkıyorsun?':'Nereye gidiyorsun?';
+  $('gpsBtn').classList.toggle('hidden',w!=='from');
+  $('q').value='';$('res').classList.add('hidden');
+  const rc=(st.recent||[]).filter(p=>!(w==='to'&&p.lng===st.to.lng&&p.lat===st.to.lat));
+  $('recent').innerHTML=rc.length?'<small class="mut">Son kullanılanlar</small><br>'+rc.map((p,i)=>`<span class="chip" data-r="${i}">${p.name}</span>`).join(''):'';
+  $('recent').querySelectorAll('[data-r]').forEach(el=>el.onclick=()=>setPoint(rc[el.dataset.r]));
+  setTimeout(()=>$('q').focus(),50);
+}
+function closeEd(){which=null;$('editor').classList.add('hidden');$('fromRow').classList.remove('on');$('toRow').classList.remove('on')}
+function remember(pt){st.recent=[pt,...(st.recent||[]).filter(p=>p.name!==pt.name)].slice(0,6)}
+function setPoint(pt){
+  remember(pt);
+  if(which==='from'){st.saved=pt;setMode('fixed')}else st.to=pt;
+  save();renderRoute();closeEd();renderTrips();calc();
+}
+$('fromRow').onclick=()=>openEd('from');
+$('toRow').onclick=()=>openEd('to');
+$('edClose').onclick=closeEd;
+$('gpsBtn').onclick=()=>{setMode('gps');closeEd();calc()};
+let qt;
+$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(search,350)};
+async function search(){
+  const q=$('q').value.trim();const R=$('res');
+  if(q.length<3){R.classList.add('hidden');return}
+  try{
+    const j=await(await fetch(`https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(q)}&country=tr&language=tr&limit=6&proximity=${KONYA.lng},${KONYA.lat}&access_token=${TOKEN}`)).json();
+    const fs=j.features||[];
+    R.innerHTML=fs.length?fs.map((f,i)=>`<div data-i="${i}">${f.properties.name}<small>${f.properties.full_address||f.properties.place_formatted||''}</small></div>`).join(''):'<div>Sonuç yok</div>';
+    R.classList.remove('hidden');
+    R.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{const f=fs[el.dataset.i];const [lng,lat]=f.geometry.coordinates;setPoint({name:f.properties.name,lng,lat})});
+  }catch(e){R.innerHTML='<div>Arama yapılamadı</div>';R.classList.remove('hidden')}
+}
+
+function setMode(m){st.mode=m;save();
+  if(m==='fixed'){st.from=st.saved;$('gpsMsg').classList.add('hidden')}else gpsAt=0;
+  renderRoute();
+}
+
+/* ---------- Olaylar ---------- */
+function seg(id,attr,fn){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[attr])})}
+seg('daySeg','d',v=>{day=v==='cuma'?((5-new Date().getDay()+7)%7||7):+v;calc()}); // GEÇİCİ: 'cuma' sonra kaldırılacak
+seg('padSeg','p',v=>{st.pad=+v;save();calc()});
+seg('tolSeg','t',v=>{st.tol=+v;save();calc()});
+$('tolSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.t===st.tol));
+$('padSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.p===st.pad));
+$('arr').value=st.arr;
+$('arr').onchange=calc;
+$('calcBtn').onclick=calc;
+$('swapBtn').onclick=()=>{
+  if(st.mode==='gps'){ // bulunduğun yerden: kayıtlı yere git
+    const t=st.to;st.to=st.saved;st.saved=t;gpsAt=0;
+  }else{[st.saved,st.to]=[st.to,st.saved];st.from=st.saved}
+  save();setMode(st.mode);renderRoute();renderTrips();calc()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){gpsAt=0;calc()}});
+$('startBtn').onclick=startTrip;$('endBtn').onclick=endTrip;
+setMode(st.mode);renderRoute();renderTrips();calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

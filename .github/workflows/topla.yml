@@ -1,0 +1,26 @@
+name: Trafik verisi topla
+on:
+  schedule:
+    - cron: '*/15 * * * *'   # 15 dakikada bir (GitHub bazen birkaç dk geciktirir)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: topla
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node veri/topla.mjs
+        env:
+          MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN || 'pk.eyJ1IjoibXVoYW1tZWRzYWxpaHNlbHZpIiwiYSI6ImNtd3VpN2gyNzAwa3UzNXNhb3gwbXZwMzAifQ.aJz5EjQIMwOwHYdj6qhsWw' }}
+      - run: |
+          git config user.name "trafik-toplayici"
+          git config user.email "actions@users.noreply.github.com"
+          git add veri
+          git commit -m "Trafik ölçümü $(date -u +%FT%H:%M)" || exit 0
+          git pull --rebase && git push
