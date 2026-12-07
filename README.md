@@ -11,7 +11,7 @@ Kullanıcı Konya'da her gün Büsan / Kenitra Cd. tarafından Meram'a (Pervane 
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html` | Uygulamanın tamamı (HTML + CSS + JS) |
-| `sw.js` | Çevrimdışı önbellek. **Her değişiklikte `CACHE` adını artır** (şu an `rota-v7`) |
+| `sw.js` | Çevrimdışı önbellek. **Her değişiklikte `CACHE` adını artır** (şu an `rota-v8`) |
 | `manifest.webmanifest`, `icon-*.png` | Ana ekran simgesi |
 | `veri/rotalar.json` | Arşivlenen sabit rotalar (koordinatlar) |
 | `veri/topla.mjs` | Toplayıcı: rotaların canlı süresini ölçer, `veri/olcumler/YYYY-MM.csv` dosyasına ekler, `veri/ozet.json` dosyasını üretir |
@@ -38,6 +38,13 @@ Mapbox token: hesabın varsayılan `pk.` token'ı, `index.html` ve `topla.yml` i
 - **Nereden/Nereye** seçimi üstteki karta dokunarak yapılır. Seçenekler: 📍 Bulunduğum yer (GPS, varsayılan), adres arama (Mapbox Search Box), son kullanılanlar.
 - ⇅ Çevir, .ics ile takvime hatırlatma.
 - Saatlere Türkçe ek eklenir (`ek()`): 17.15'te, 19.00'da.
+
+## Otomatik yolculuk kaydı (iPhone Kısayollar)
+- `?basla` (isteğe bağlı ISO zaman: `?basla=2026-12-07T17:00:00+03:00`) → yolculuk başlar (GPS ile; kayıtlı bir yere 600 m'den yakınsa o yer kullanılır, `yakinYer`).
+- `?vardim` → açık yolculuk biter, sorusuz kaydedilir. URL sonra temizlenir, yeşil bilgi kutusu (`#toast`) gösterilir.
+- Uygulama açıldığında açık yolculuk varsa ve varış yerine 300 m'den yakınsan otomatik "Vardım" (`varisKontrol`).
+- `manifest` `display: browser` ve `apple-mobile-web-app-capable` kaldırıldı: ana ekran simgesi **Safari'de** açılır. Kısayollar da Safari'yi açtığı için kayıtlar aynı yerde (iOS'ta Safari ile ana ekran uygulamasının depolaması ayrı).
+- Kısayollar: Otomasyon → Ayrılma (Kenitra Cd., Büsan) → URL Aç `https://msalihselvi.github.io/rota/?basla`; Varış (Pervane Sk.) → `.../?vardim`.
 
 ## YAPILACAKLAR (sıradaki adım)
 1. **Kullanıcı GitHub'da depo açıyor**: `msalihselvi/rota`, Public, README ile. Settings → Pages → Branch: main → Save.

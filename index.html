@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ne Zaman Çıkayım?</title>
 <meta name="theme-color" content="#0f5132">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Çıkış Saati">
 <link rel="manifest" href="manifest.webmanifest">
@@ -79,6 +78,7 @@ details summary{cursor:pointer;font-weight:600}
 </head>
 <body>
 <div class="wrap">
+  <div class="card hidden" id="toast" style="background:#ecfdf5;border-color:#a7f3d0;font-weight:600"></div>
   <h1>🚗 Ne zaman çıkayım?</h1>
 
   <div class="card">
@@ -216,13 +216,16 @@ async function placeName(lng,lat){
     const pr=j.features[0].properties;const c=pr.context||{};
     return [c.neighborhood&&c.neighborhood.name,c.street&&c.street.name,c.place&&c.place.name].filter(Boolean).slice(0,2).join(', ')||pr.name}catch(e){return 'Bulunduğun yer'}
 }
+function mesafe(a,b,c,d){const R=6371e3,r=Math.PI/180,x=(c-a)*r*Math.cos((b+d)/2*r),y=(d-b)*r;return Math.sqrt(x*x+y*y)*R}
+function yakinYer(lng,lat,m){let best=null,bd=m;for(const p of (st.recent||[])){const d=mesafe(lng,lat,p.lng,p.lat);if(d<bd){bd=d;best=p}}return best}
 async function ensureFrom(force){
   if(st.mode!=='gps')return;
   if(!force&&Date.now()-gpsAt<90e3)return;
   const M=$('gpsMsg');M.classList.remove('hidden');M.textContent='Konumun alınıyor…';
   try{
     const p=await getPos();const lng=+p.coords.longitude.toFixed(5),lat=+p.coords.latitude.toFixed(5);
-    st.from={name:'📍 '+await placeName(lng,lat),lng,lat};gpsAt=Date.now();save();renderRoute();
+    const kayitli=yakinYer(lng,lat,600);
+    st.from=kayitli?{...kayitli,name:'📍 '+kayitli.name}:{name:'📍 '+await placeName(lng,lat),lng,lat};gpsAt=Date.now();save();renderRoute();
     M.textContent='Konum: '+hm(new Date())+' itibarıyla';
   }catch(e){
     M.textContent=e.message+' — kayıtlı yer kullanılıyor.';
@@ -404,17 +407,17 @@ function ics(iso,arrTxt){
 }
 
 /* ---------- Yolculuk kaydı ---------- */
-async function startTrip(){
-  const now=new Date();let pred=0;
+async function startTrip(zaman){
+  const now=new Date(zaman||Date.now());let pred=0;
   try{pred=(await duration(null)).sec}catch(e){}
   active={start:now.getTime(),pred,dir:dirKey(),from:st.from.name,to:st.to.name};
   LS.set('rota_aktif',active);renderTrips();
 }
-function endTrip(){
+function endTrip(oto,zaman){
   if(!active)return;
-  const end=Date.now();
-  if(end-active.start<3*60e3){if(!confirm('3 dakikadan kısa, yine de kaydedilsin mi?'))return}
-  if(end-active.start>3*3600e3){alert('3 saatten uzun sürmüş, kayıt iptal edildi.');active=null;LS.set('rota_aktif',null);renderTrips();return}
+  const end=zaman||Date.now();
+  if(end-active.start<3*60e3){if(oto||!confirm('3 dakikadan kısa, yine de kaydedilsin mi?'))return}
+  if(end-active.start>3*3600e3){if(!oto)alert('3 saatten uzun sürmüş, kayıt iptal edildi.');active=null;LS.set('rota_aktif',null);renderTrips();return}
   trips.push({...active,end});trips=trips.filter(t=>end-t.start<366*864e5);LS.set('rota_yolculuk',trips); // 1 yıllık kayıt
   active=null;LS.set('rota_aktif',null);renderTrips();
 }
@@ -493,8 +496,32 @@ $('swapBtn').onclick=()=>{
   }else{[st.saved,st.to]=[st.to,st.saved];st.from=st.saved}
   save();setMode(st.mode);renderRoute();renderTrips();calc()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){gpsAt=0;calc()}});
-$('startBtn').onclick=startTrip;$('endBtn').onclick=endTrip;
-setMode(st.mode);renderRoute();renderTrips();calc();
+$('startBtn').onclick=()=>startTrip();$('endBtn').onclick=()=>endTrip();
+setMode(st.mode);renderRoute();renderTrips();
+(async function otomatik(){
+  const q=new URLSearchParams(location.search);
+  const t=v=>{const d=v?Date.parse(v):NaN;return isNaN(d)?Date.now():d};
+  let msg='';
+  if(q.has('basla')){
+    if(active&&Date.now()-active.start<3*3600e3)msg='Zaten yoldasın, '+hmE(new Date(active.start))+' başlamıştın.';
+    else{await ensureFrom(true);await startTrip(t(q.get('basla')));msg='▶ Yolculuk otomatik başladı: '+hm(new Date(active.start))+' · '+st.from.name.replace('📍 ','')+' → '+st.to.name;}
+  }else if(q.has('vardim')){
+    if(!active)msg='Açık yolculuk yoktu, kayıt yapılmadı.';
+    else{const a=active,e=t(q.get('vardim'));endTrip(true,e);
+      msg=active?'Kayıt yapılmadı (çok kısa ya da çok uzun).':'■ Vardın: '+mins((e-a.start)/1000)+' dk sürdü, kaydedildi.';}
+  }
+  if(q.has('basla')||q.has('vardim'))history.replaceState(null,'',location.pathname);
+  if(msg){const T=$('toast');T.textContent=msg;T.classList.remove('hidden');setTimeout(()=>T.classList.add('hidden'),8000)}
+  calc();
+})();
+// Uygulama açıldığında açık yolculuk varsa ve varış yerine 300 m'den yakınsan otomatik "Vardım"
+async function varisKontrol(){
+  if(!active||!navigator.geolocation)return;
+  try{const p=await getPos();if(mesafe(p.coords.longitude,p.coords.latitude,st.to.lng,st.to.lat)<300){const a=active;endTrip(true);
+    if(!active){const T=$('toast');T.textContent='■ Varış yerindesin: '+mins((Date.now()-a.start)/1000)+' dk sürdü, kaydedildi.';T.classList.remove('hidden');setTimeout(()=>T.classList.add('hidden'),8000)}}}catch(e){}
+}
+varisKontrol();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)varisKontrol()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
